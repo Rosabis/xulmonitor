@@ -1,0 +1,86 @@
+name: 每日核对 UXP 词条更新
+
+# 仓库中不存放明文脚本与模板，只放加密的 uxp-l10n.7z。
+# 每次运行用 Linux 7z + Secret 中的密码解压到 .runtime/，再执行核对。
+# 需要在仓库 Settings -> Secrets and variables -> Actions 里新建
+#   UXP_ARCHIVE_PASS  = 7z 归档密码
+# 工作流本身不含任何密码。
+
+on:
+  schedule:
+    - cron: '0 2 * * *'   # 每天 UTC 02:00（北京时间 10:00）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-locale-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 7z 与 Python 依赖
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq p7zip-full
+          python -m pip install --upgrade pip
+          python -m pip install py7zr
+
+      - name: 校验密码已配置
+        env:
+          UXP_ARCHIVE_PASS: ${{ secrets.UXP_ARCHIVE_PASS }}
+        run: |
+          if [ -z "$UXP_ARCHIVE_PASS" ]; then
+            echo "::error::缺少 Secret UXP_ARCHIVE_PASS，请先在仓库设置中添加"
+            exit 1
+          fi
+          echo "密码已读取（长度 ${#UXP_ARCHIVE_PASS}）"
+
+      - name: 用 7z 解压加密归档
+        env:
+          UXP_ARCHIVE_PASS: ${{ secrets.UXP_ARCHIVE_PASS }}
+        run: |
+          rm -rf .runtime
+          mkdir -p .runtime
+          # 密码含 < > ' # } 等特殊字符：用 -p"$VAR" 形式由 shell 完整传参
+          7z x -y -p"$UXP_ARCHIVE_PASS" -o.runtime uxp-l10n.7z
+          echo "解压完成："
+          find .runtime -maxdepth 2 -type f | head -30
+
+      - name: 拉取最新版并核对词条
+        working-directory: .runtime
+        env:
+          UXP_ARCHIVE_PASS: ${{ secrets.UXP_ARCHIVE_PASS }}
+        run: |
+          python ci_check_updates.py \
+            --report 更新核对报告.md \
+            --json 更新核对报告.json
+
+      - name: 输出摘要到日志
+        if: always()
+        run: |
+          echo "===== 词条核对摘要 ====="
+          if [ -f .runtime/更新核对报告.md ]; then
+            cat .runtime/更新核对报告.md
+          else
+            echo "未生成报告（见上方错误）"
+          fi
+
+      - name: 上传报告 Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 词条核对报告-${{ github.run_number }}
+          path: |
+            .runtime/更新核对报告.md
+            .runtime/更新核对报告.json
+          if-no-files-found: warn
+          retention-days: 30
