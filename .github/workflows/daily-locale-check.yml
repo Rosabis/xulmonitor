@@ -1,6 +1,6 @@
 name: 每日核对 UXP 词条更新
 
-# 仓库中不存放明文脚本与模板，只放加密的 uxp-l10n.7z。
+# 仓库中不存放明文脚本与模板，只放加密的 uxp-l10n-enc.7z。
 # 每次运行用 Linux 7z + Secret 中的密码解压到 .runtime/，再执行核对。
 # 需要在仓库 Settings -> Secrets and variables -> Actions 里新建
 #   UXP_ARCHIVE_PASS  = 7z 归档密码
@@ -51,7 +51,7 @@ jobs:
           rm -rf .runtime
           mkdir -p .runtime
           # 密码含 < > ' # } 等特殊字符：用 -p"$VAR" 形式由 shell 完整传参
-          7z x -y -p"$UXP_ARCHIVE_PASS" -o.runtime uxp-l10n.7z
+          7z x -y -p"$UXP_ARCHIVE_PASS" -o.runtime uxp-l10n-enc.7z
           echo "解压完成："
           find .runtime -maxdepth 2 -type f | head -30
 

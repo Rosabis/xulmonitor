@@ -1,6 +1,6 @@
 # UXP 语言包词条每日核对（加密分发版）
 
-仓库里**不保存明文脚本和模板**，只有加密归档 `uxp-l10n.7z`。
+仓库里**不保存明文脚本和模板**，只有加密归档 `uxp-l10n-enc.7z`。
 每次运行先从环境变量读取密码、解压到临时目录，再执行核对脚本。
 
 ## 归档内容
@@ -47,15 +47,15 @@ run_local.bat ci_check_updates.py --apps basilisk-55
 
 ```powershell
 $env:UXP_ARCHIVE_PASS = '你的密码'
-python pack_archive.py "C:\Users\Arthur\Desktop\NES\uxp" uxp-l10n.7z
+python pack_archive.py "C:\Users\Arthur\Desktop\NES\uxp" uxp-l10n-enc.7z
 ```
 
-然后提交新的 `uxp-l10n.7z`。
+然后提交新的 `uxp-l10n-enc.7z`。
 
 ## 安全说明
 
 - 环境变量里的密码对本机同用户进程可见——这是环境变量机制的固有特性，
   不是加密归档的弱点。不要把它写入仓库文件。
 - 归档里的脚本用于解压后执行，因此「解压即运行」等同于运行这些脚本；
-  请只从你信任的来源获取 `uxp-l10n.7z`。
+  请只从你信任的来源获取 `uxp-l10n-enc.7z`。
 - 若密码意外泄露，重新用新密码打包并更新 GitHub Secret 即可。

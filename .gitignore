@@ -1,3 +1,6 @@
+# 旧的错误密码归档（残留文件，被系统进程占用无法删除；不要上传）
+uxp-l10n.7z
+
 # 运行时解压目录（由 bootstrap.py / workflow 生成，不入库）
 .runtime/
 .ci-cache/

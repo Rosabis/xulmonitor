@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把脚本与 langpack_template 打包成带密码的 uxp-l10n.7z。
+"""把脚本与 langpack_template 打包成带密码的 uxp-l10n-enc.7z。
 
 密码**不写在文件里**，从环境变量 UXP_ARCHIVE_PASS 读取：
   PowerShell:  $env:UXP_ARCHIVE_PASS = '在这里填密码'
@@ -36,11 +36,11 @@ def collect(src):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="打包加密的 uxp-l10n.7z")
+    ap = argparse.ArgumentParser(description="打包加密的 uxp-l10n-enc.7z")
     ap.add_argument("src", nargs="?", default=os.path.dirname(os.path.abspath(__file__)),
                     help="源目录（含脚本与 langpack_template）")
     ap.add_argument("out", nargs="?", default=os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "uxp-l10n.7z"),
+        os.path.dirname(os.path.abspath(__file__)), "uxp-l10n-enc.7z"),
         help="输出 7z 路径")
     args = ap.parse_args()
 

@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ARCHIVE = os.path.join(HERE, "uxp-l10n.7z")
+ARCHIVE = os.path.join(HERE, "uxp-l10n-enc.7z")
 RUNTIME = os.path.join(HERE, ".runtime")
 
 
