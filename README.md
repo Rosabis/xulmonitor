@@ -1,4 +1,4 @@
-# UXP 语言包词条每日核对（加密分发版）
+# UXP 语言包词条每周核对（加密分发版）
 
 仓库里**不保存明文脚本和模板**，只有加密归档 `uxp-l10n-enc.7z`。
 每次运行先从环境变量读取密码、解压到临时目录，再执行核对脚本。
@@ -16,7 +16,7 @@
 
 1. 打开仓库 **Settings → Secrets and variables → Actions → New repository secret**
 2. 名称填 `UXP_ARCHIVE_PASS`，值填 7z 归档密码
-3. 提交并推送即可。工作流每天 UTC 02:00（北京时间 10:00）自动运行，
+3. 提交并推送即可。工作流每周日 UTC 02:00（北京时间周日 10:00）自动运行，
    也可在 Actions 页面手动点 **Run workflow**。
 
 工作流用 Linux 的 `p7zip-full` 解压，密码通过环境变量传入，

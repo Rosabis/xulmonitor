@@ -1,21 +1,21 @@
-name: 每日核对 UXP 词条更新
+name: 每周核对 UXP 词条更新
 
 # 仓库中不存放明文脚本与模板，只放加密的 uxp-l10n-enc.7z。
-# 每次运行用 Linux 7z + Secret 中的密码解压到 .runtime/，再执行核对。
+# 每周日运行：用 Linux 7z + Secret 中的密码解压到 .runtime/，再执行核对。
 # 需要在仓库 Settings -> Secrets and variables -> Actions 里新建
 #   UXP_ARCHIVE_PASS  = 7z 归档密码
 # 工作流本身不含任何密码。
 
 on:
   schedule:
-    - cron: '0 2 * * *'   # 每天 UTC 02:00（北京时间 10:00）
+    - cron: '0 2 * * 0'   # 每周日 UTC 02:00（北京时间周日 10:00）
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: daily-locale-check
+  group: weekly-locale-check
   cancel-in-progress: true
 
 jobs:
